@@ -12,7 +12,9 @@
     "info": "shopify app info",
     "generate": "shopify app generate",
     "deploy": "shopify app deploy",
-    "test": "npm test --workspaces --if-present -- --run"
+    "test": "npm run test:unit && npm test --workspaces --if-present -- --run",
+    "test:unit": "vitest run --dir tests",
+    "typecheck": "tsc -p extensions/bulky-product && tsc -p extensions/app-home"
   },
   "dependencies": {
     "@shopify/cli": "4.9.4"
@@ -27,6 +29,7 @@
   "private": true,
   "devDependencies": {
     "@shopify/shopify-function-test-helpers": "^1.0.0",
-    "vitest": "^3.2.7"
+    "vitest": "^3.2.7",
+    "typescript": "^5.9.3"
   }
 }

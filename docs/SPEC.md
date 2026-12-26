@@ -44,7 +44,7 @@ A merchant sells large items, such as furniture, next to small ones. The merchan
 5. **`order-notice`**: customer account UI extension. The Order status page shows the same answers.
 6. **`rules-pixel`**: web pixel. It sends an event when the notice is shown and when an order with a bulky product is completed.
 7. **`bulky-product`**: admin block that marks a product as bulky.
-8. **`app-home`**: app home page. It edits the rules and activates the Functions and the pixel.
+8. **`app-home`**: app home page. It edits the rules and activates the Functions and the pixel. An empty field turns its rule off: saving then disables the Function too.
 
 The three Functions share one Rust crate for the settings.
 
@@ -69,6 +69,7 @@ The three Functions share one Rust crate for the settings.
 ## Tests
 
 - Functions: fixtures for each rule, empty and invalid settings, the last method of a group, several delivery groups, and platform limits on carts with 200 and 500 lines.
+- Admin pages: unit tests for the form, for the stored settings, and for turning Functions on and off.
 - UI: unit tests for the choice of messages and for the validation of the form.
 - Pixel: unit tests for the events.
 - One end-to-end check on the demo store: a bulky and a small product, from the cart to the Order status page.
