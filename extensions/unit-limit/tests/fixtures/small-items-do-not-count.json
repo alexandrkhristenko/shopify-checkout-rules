@@ -1,0 +1,59 @@
+{
+  "payload": {
+    "export": "cart_validations_generate_run",
+    "target": "cart.validations.generate.run",
+    "input": {
+      "shop": {
+        "metafield": {
+          "jsonValue": {
+            "max_units": 3
+          }
+        }
+      },
+      "cart": {
+        "lines": [
+          {
+            "quantity": 3,
+            "merchandise": {
+              "__typename": "ProductVariant",
+              "product": {
+                "metafield": {
+                  "value": "true"
+                }
+              }
+            }
+          },
+          {
+            "quantity": 10,
+            "merchandise": {
+              "__typename": "ProductVariant",
+              "product": {
+                "metafield": null
+              }
+            }
+          },
+          {
+            "quantity": 10,
+            "merchandise": {
+              "__typename": "ProductVariant",
+              "product": {
+                "metafield": {
+                  "value": "false"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "output": {
+      "operations": [
+        {
+          "validationAdd": {
+            "errors": []
+          }
+        }
+      ]
+    }
+  }
+}

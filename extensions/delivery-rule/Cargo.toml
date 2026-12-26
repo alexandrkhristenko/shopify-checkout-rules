@@ -1,0 +1,13 @@
+[package]
+name = "delivery-rule"
+version = "1.0.0"
+edition = "2021"
+
+[dependencies]
+rules = { path = "../../crates/rules" }
+shopify_function = "2.3.0"
+
+[profile.release]
+lto = true
+opt-level = 3
+strip = true

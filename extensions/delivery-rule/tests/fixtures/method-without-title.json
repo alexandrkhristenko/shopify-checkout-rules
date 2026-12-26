@@ -1,0 +1,58 @@
+{
+  "payload": {
+    "export": "cart_delivery_options_transform_run",
+    "target": "cart.delivery-options.transform.run",
+    "input": {
+      "shop": {
+        "metafield": {
+          "jsonValue": {
+            "hidden_delivery": [
+              "Pickup point"
+            ]
+          }
+        }
+      },
+      "cart": {
+        "deliveryGroups": [
+          {
+            "deliveryOptions": [
+              {
+                "handle": "h1",
+                "title": "Standard"
+              },
+              {
+                "handle": "h2",
+                "title": "Pickup point"
+              },
+              {
+                "handle": "h3",
+                "title": null
+              }
+            ],
+            "cartLines": [
+              {
+                "merchandise": {
+                  "__typename": "ProductVariant",
+                  "product": {
+                    "metafield": {
+                      "value": "true"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "output": {
+      "operations": [
+        {
+          "deliveryOptionHide": {
+            "deliveryOptionHandle": "h2"
+          }
+        }
+      ]
+    }
+  }
+}

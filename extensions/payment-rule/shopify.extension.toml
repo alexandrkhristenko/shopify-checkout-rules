@@ -1,0 +1,22 @@
+api_version = "2026-07"
+
+[[extensions]]
+name = "t:name"
+handle = "payment-rule"
+type = "function"
+uid = "70b789cc-5d7d-9e06-3519-73e40895e103fd2e1b77"
+description = "t:description"
+
+  [[extensions.targeting]]
+  target = "cart.payment-methods.transform.run"
+  input_query = "src/cart_payment_methods_transform_run.graphql"
+  export = "cart_payment_methods_transform_run"
+
+  [extensions.build]
+  command = "cargo build --target=wasm32-unknown-unknown --release"
+  path = "target/wasm32-unknown-unknown/release/payment-rule.wasm"
+  watch = [ "src/**/*.rs", "../../crates/rules/src/**/*.rs" ]
+
+  [extensions.ui.paths]
+  create = "/"
+  details = "/"

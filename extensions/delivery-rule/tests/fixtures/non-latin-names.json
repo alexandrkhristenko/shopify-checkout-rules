@@ -1,0 +1,54 @@
+{
+  "payload": {
+    "export": "cart_delivery_options_transform_run",
+    "target": "cart.delivery-options.transform.run",
+    "input": {
+      "shop": {
+        "metafield": {
+          "jsonValue": {
+            "hidden_delivery": [
+              "ŻABKA odbiór"
+            ]
+          }
+        }
+      },
+      "cart": {
+        "deliveryGroups": [
+          {
+            "deliveryOptions": [
+              {
+                "handle": "h1",
+                "title": "Kurier"
+              },
+              {
+                "handle": "h2",
+                "title": "Żabka Odbiór"
+              }
+            ],
+            "cartLines": [
+              {
+                "merchandise": {
+                  "__typename": "ProductVariant",
+                  "product": {
+                    "metafield": {
+                      "value": "true"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "output": {
+      "operations": [
+        {
+          "deliveryOptionHide": {
+            "deliveryOptionHandle": "h2"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "payload": {
+    "export": "cart_validations_generate_run",
+    "target": "cart.validations.generate.run",
+    "input": {
+      "shop": {
+        "metafield": {
+          "jsonValue": {
+            "max_units": 3
+          }
+        }
+      },
+      "cart": {
+        "lines": [
+          {
+            "quantity": 3,
+            "merchandise": {
+              "__typename": "ProductVariant",
+              "product": {
+                "metafield": {
+                  "value": "true"
+                }
+              }
+            }
+          },
+          {
+            "quantity": 9,
+            "merchandise": {
+              "__typename": "CustomProduct"
+            }
+          }
+        ]
+      }
+    },
+    "output": {
+      "operations": [
+        {
+          "validationAdd": {
+            "errors": []
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "payload": {
+    "export": "cart_validations_generate_run",
+    "target": "cart.validations.generate.run",
+    "input": {
+      "shop": {
+        "metafield": {
+          "jsonValue": {
+            "max_units": 2.5
+          }
+        }
+      },
+      "cart": {
+        "lines": [
+          {
+            "quantity": 99,
+            "merchandise": {
+              "__typename": "ProductVariant",
+              "product": {
+                "metafield": {
+                  "value": "true"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "output": {
+      "operations": [
+        {
+          "validationAdd": {
+            "errors": []
+          }
+        }
+      ]
+    }
+  }
+}

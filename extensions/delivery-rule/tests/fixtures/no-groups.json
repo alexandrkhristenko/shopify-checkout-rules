@@ -1,0 +1,23 @@
+{
+  "payload": {
+    "export": "cart_delivery_options_transform_run",
+    "target": "cart.delivery-options.transform.run",
+    "input": {
+      "shop": {
+        "metafield": {
+          "jsonValue": {
+            "hidden_delivery": [
+              "Pickup point"
+            ]
+          }
+        }
+      },
+      "cart": {
+        "deliveryGroups": []
+      }
+    },
+    "output": {
+      "operations": []
+    }
+  }
+}

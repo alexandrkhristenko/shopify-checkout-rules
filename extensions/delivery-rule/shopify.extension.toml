@@ -1,0 +1,22 @@
+api_version = "2026-07"
+
+[[extensions]]
+name = "t:name"
+handle = "delivery-rule"
+type = "function"
+uid = "a2578e3e-a21e-588f-eeff-f720d8f13a66e5c5ef0e"
+description = "t:description"
+
+  [[extensions.targeting]]
+  target = "cart.delivery-options.transform.run"
+  input_query = "src/cart_delivery_options_transform_run.graphql"
+  export = "cart_delivery_options_transform_run"
+
+  [extensions.build]
+  command = "cargo build --target=wasm32-unknown-unknown --release"
+  path = "target/wasm32-unknown-unknown/release/delivery-rule.wasm"
+  watch = [ "src/**/*.rs", "../../crates/rules/src/**/*.rs" ]
+
+  [extensions.ui.paths]
+  create = "/"
+  details = "/"

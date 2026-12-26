@@ -1,0 +1,22 @@
+query Input {
+  shop {
+    metafield(namespace: "$app", key: "rules") {
+      jsonValue
+    }
+  }
+  cart {
+    lines {
+      quantity
+      merchandise {
+        __typename
+        ... on ProductVariant {
+          product {
+            metafield(namespace: "$app", key: "bulky") {
+              value
+            }
+          }
+        }
+      }
+    }
+  }
+}
