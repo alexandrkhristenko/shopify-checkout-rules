@@ -1,0 +1,10 @@
+{
+  "order": {
+    "heading": "Delivery of your large item",
+    "floor": "Floor: {{floor}}",
+    "liftYes": "The building has a lift",
+    "liftNo": "The building has no lift",
+    "planned": "The store uses these details to plan the delivery.",
+    "missing": "The store does not know your floor yet. Contact the store before the delivery."
+  }
+}

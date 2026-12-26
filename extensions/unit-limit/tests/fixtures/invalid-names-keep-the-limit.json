@@ -11,6 +11,14 @@
           }
         }
       },
+      "localization": {
+        "language": {
+          "isoCode": "EN"
+        }
+      },
+      "buyerJourney": {
+        "step": "CHECKOUT_INTERACTION"
+      },
       "cart": {
         "lines": [
           {

@@ -14,7 +14,7 @@
     "deploy": "shopify app deploy",
     "test": "npm run test:unit && npm test --workspaces --if-present -- --run",
     "test:unit": "vitest run --dir tests",
-    "typecheck": "tsc -p extensions/bulky-product && tsc -p extensions/app-home"
+    "typecheck": "tsc -p extensions/bulky-product && tsc -p extensions/app-home && tsc -p extensions/checkout-notice && tsc -p extensions/order-notice && tsc -p extensions/rules-pixel"
   },
   "dependencies": {
     "@shopify/cli": "4.9.4"

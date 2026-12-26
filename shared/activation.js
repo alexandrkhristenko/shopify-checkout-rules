@@ -1,6 +1,6 @@
 import {adminRequest} from './admin.js';
 
-/** @typedef {'unit-limit' | 'delivery-rule' | 'payment-rule'} Handle */
+/** @typedef {'unit-limit' | 'delivery-rule' | 'payment-rule' | 'floor-check'} Handle */
 /** @typedef {{id: string, enabled: boolean}} Activation */
 /** @typedef {Partial<Record<Handle, Activation>>} Activations */
 
@@ -31,18 +31,20 @@ export function activationsOf(data) {
   );
 }
 
+const VALIDATION = {
+  create: `mutation Create($input: ValidationCreateInput!) {
+    validationCreate(validation: $input) { userErrors { message } }
+  }`,
+  update: `mutation Update($id: ID!, $input: ValidationUpdateInput!) {
+    validationUpdate(id: $id, validation: $input) { userErrors { message } }
+  }`,
+  input: (/** @type {boolean} */ enabled) => ({enable: enabled}),
+};
+
 /** @type {Record<Handle, {create: string, update: string, input: (enabled: boolean) => object, title: string}>} */
 const FUNCTIONS = {
-  'unit-limit': {
-    title: 'Limit of bulky products',
-    create: `mutation Create($input: ValidationCreateInput!) {
-      validationCreate(validation: $input) { userErrors { message } }
-    }`,
-    update: `mutation Update($id: ID!, $input: ValidationUpdateInput!) {
-      validationUpdate(id: $id, validation: $input) { userErrors { message } }
-    }`,
-    input: (enabled) => ({enable: enabled}),
-  },
+  'unit-limit': {title: 'Limit of bulky products', ...VALIDATION},
+  'floor-check': {title: 'Floor for bulky products', ...VALIDATION},
   'delivery-rule': {
     title: 'Delivery of bulky products',
     create: `mutation Create($input: DeliveryCustomizationInput!) {

@@ -12,6 +12,8 @@ describe("Platform limits", () => {
   test.each(CART_SIZES)("%i lines", (count) => {
     const input = {
       shop: { metafield: { jsonValue: { max_units: 3 } } },
+      localization: { language: { isoCode: "PL" } },
+      buyerJourney: { step: "CHECKOUT_COMPLETION" },
       cart: { lines: bulkyLines(count) },
     };
     const { output } = run(input, count);

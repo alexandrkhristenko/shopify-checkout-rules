@@ -2,7 +2,7 @@ import {readFileSync, readdirSync} from 'node:fs';
 import {describe, expect, test} from 'vitest';
 import {MAX_NAMES, parseStored, validateForm} from '../shared/rules.js';
 
-const form = (change = {}) => ({units: '', delivery: '', payment: '', ...change});
+const form = (change = {}) => ({units: '', delivery: '', payment: '', requireFloor: false, ...change});
 const lines = (count) => Array.from({length: count}, (_, index) => `Method ${index}`).join('\n');
 
 describe('validateForm', () => {
@@ -15,11 +15,12 @@ describe('validateForm', () => {
   });
 
   test('returns all rules', () => {
-    const {rules} = validateForm(form({units: '3', delivery: 'Pickup\nExpress', payment: 'Cash'}));
+    const {rules} = validateForm(form({units: '3', delivery: 'Pickup\nExpress', payment: 'Cash', requireFloor: true}));
     expect(rules).toEqual({
       max_units: 3,
       hidden_delivery: ['Pickup', 'Express'],
       hidden_payment: ['Cash'],
+      require_floor: true,
     });
   });
 
@@ -45,7 +46,7 @@ describe('validateForm', () => {
 
 describe('parseStored', () => {
   test('reads back what the form saved', () => {
-    const typed = form({units: '3', delivery: 'Pickup\nExpress', payment: 'Cash'});
+    const typed = form({units: '3', delivery: 'Pickup\nExpress', payment: 'Cash', requireFloor: true});
     const {rules} = validateForm(typed);
     expect(parseStored(JSON.stringify(rules))).toEqual({form: typed, valid: true});
   });
@@ -67,7 +68,7 @@ describe('parseStored', () => {
   });
 
   test('agrees with the functions on invalid settings', () => {
-    const invalid = ['unit-limit', 'delivery-rule', 'payment-rule'].flatMap((name) => {
+    const invalid = ['unit-limit', 'delivery-rule', 'payment-rule', 'floor-check'].flatMap((name) => {
       const folder = new URL(`../extensions/${name}/tests/fixtures/`, import.meta.url);
       return readdirSync(folder)
         .filter((file) => /^(invalid|empty-name|too-many|settings-are-not)/.test(file))

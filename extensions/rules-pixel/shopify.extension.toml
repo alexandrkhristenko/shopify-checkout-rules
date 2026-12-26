@@ -1,0 +1,23 @@
+name = "rules-pixel"
+type = "web_pixel_extension"
+uid = "ed9f785b-74d5-cd27-20f8-9514d3c5d169cf958dde"
+
+runtime_context = "strict"
+
+# The pixel counts orders. It does not run for buyers who refuse analytics.
+[customer_privacy]
+analytics = true
+marketing = false
+preferences = false
+sale_of_data = "disabled"
+
+[settings]
+type = "object"
+
+[settings.fields.endpoint]
+name = "Endpoint"
+description = "HTTPS address that receives the events"
+type = "single_line_text_field"
+validations = [
+  { name = "regex", value = "^https://" }
+]

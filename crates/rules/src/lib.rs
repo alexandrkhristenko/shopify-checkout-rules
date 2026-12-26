@@ -1,4 +1,4 @@
-//! Settings that the three functions share.
+//! Settings that the functions share.
 
 use shopify_function::wasm_api::{
     read::{Deserialize, Error},
@@ -14,6 +14,7 @@ pub struct Rules {
     pub max_units: Option<i32>,
     pub hidden_delivery: Names,
     pub hidden_payment: Names,
+    pub require_floor: bool,
 }
 
 impl Deserialize for Rules {
@@ -25,6 +26,7 @@ impl Deserialize for Rules {
             max_units: units(&value.get_obj_prop("max_units")),
             hidden_delivery: names(&value.get_obj_prop("hidden_delivery")).unwrap_or_default(),
             hidden_payment: names(&value.get_obj_prop("hidden_payment")).unwrap_or_default(),
+            require_floor: value.get_obj_prop("require_floor").as_bool() == Some(true),
         })
     }
 }

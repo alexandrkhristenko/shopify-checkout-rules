@@ -4,6 +4,14 @@ query Input {
       jsonValue
     }
   }
+  localization {
+    language {
+      isoCode
+    }
+  }
+  buyerJourney {
+    step
+  }
   cart {
     lines {
       quantity

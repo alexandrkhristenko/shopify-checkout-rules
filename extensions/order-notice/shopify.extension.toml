@@ -1,0 +1,27 @@
+api_version = "2026-10"
+
+[[extensions]]
+name = "Large item details"
+handle = "order-notice"
+type = "ui_extension"
+uid = "180af39c-1f11-e939-5009-489e6b818b695dbf7570"
+
+[[extensions.targeting]]
+module = "./src/OrderStatus.jsx"
+target = "customer-account.order-status.block.render"
+default_placement = "ORDER_STATUS1"
+
+[[extensions.metafields]]
+namespace = "$app"
+key = "bulky"
+owner_type = "PRODUCT"
+
+[[extensions.metafields]]
+namespace = "$app"
+key = "floor"
+owner_type = "ORDER"
+
+[[extensions.metafields]]
+namespace = "$app"
+key = "lift"
+owner_type = "ORDER"

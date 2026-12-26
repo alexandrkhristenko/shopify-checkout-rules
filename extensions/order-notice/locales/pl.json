@@ -1,0 +1,10 @@
+{
+  "order": {
+    "heading": "Dostawa dużego produktu",
+    "floor": "Piętro: {{floor}}",
+    "liftYes": "W budynku jest winda",
+    "liftNo": "W budynku nie ma windy",
+    "planned": "Sklep wykorzysta te informacje do zaplanowania dostawy.",
+    "missing": "Sklep nie zna jeszcze piętra. Skontaktuj się ze sklepem przed dostawą."
+  }
+}

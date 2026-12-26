@@ -1,0 +1,37 @@
+query Input {
+  shop {
+    metafield(namespace: "$app", key: "rules") {
+      jsonValue
+    }
+  }
+  localization {
+    language {
+      isoCode
+    }
+  }
+  buyerJourney {
+    step
+  }
+  cart {
+    metafield(namespace: "$app", key: "floor_missing") {
+      value
+    }
+    deliveryGroups {
+      selectedDeliveryOption {
+        deliveryMethodType
+      }
+    }
+    lines {
+      merchandise {
+        __typename
+        ... on ProductVariant {
+          product {
+            metafield(namespace: "$app", key: "bulky") {
+              value
+            }
+          }
+        }
+      }
+    }
+  }
+}

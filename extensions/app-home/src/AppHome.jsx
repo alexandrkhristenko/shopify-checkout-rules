@@ -3,6 +3,8 @@ import {render} from 'preact';
 import {useEffect, useState} from 'preact/hooks';
 import {ACTIVATION_FIELDS, activationsOf, applyActivations} from '../../../shared/activation.js';
 import {adminRequest, messageOf, saveMetafield} from '../../../shared/admin.js';
+import {ORDER_FIELDS, createOrderFields} from '../../../shared/orderFields.js';
+import {applyPixel, isEndpoint, loadPixel} from '../../../shared/pixel.js';
 import {parseStored, validateForm} from '../../../shared/rules.js';
 
 const KEY = 'rules';
@@ -14,17 +16,22 @@ export default async () => {
   render(<AppHome />, document.body);
 };
 
-async function load() {
-  const data = await adminRequest(
+const loadData = () =>
+  adminRequest(
     `query AppHome {
       shop { id metafield(namespace: "$app", key: "${KEY}") { value } }
       ${ACTIVATION_FIELDS}
+      ${ORDER_FIELDS}
     }`,
   );
+
+async function load() {
+  const [data, pixel] = await Promise.all([loadData(), loadPixel()]);
   return {
     shopId: data.shop.id,
     ...parseStored(data.shop.metafield?.value),
     activations: activationsOf(data),
+    pixel,
   };
 }
 
@@ -33,6 +40,7 @@ const wantedActivations = (rules) => ({
   'unit-limit': rules.max_units !== undefined,
   'delivery-rule': rules.hidden_delivery !== undefined,
   'payment-rule': rules.hidden_payment !== undefined,
+  'floor-check': rules.require_floor === true,
 });
 
 /** @param {{heading: string, isSet: boolean, enabled?: boolean, children: any}} props */
@@ -53,13 +61,16 @@ function Rule({heading, isSet, enabled, children}) {
 
 function AppHome() {
   const [store, setStore] = useState(/** @type {Awaited<ReturnType<typeof load>> | null} */ (null));
-  const [form, setForm] = useState(/** @type {Form} */ ({units: '', delivery: '', payment: ''}));
+  const [form, setForm] = useState(/** @type {Form} */ ({units: '', delivery: '', payment: '', requireFloor: false}));
+  const [endpoint, setEndpoint] = useState('');
   const [saving, setSaving] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [notice, setNotice] = useState(
     /** @type {{tone: 'critical' | 'success', text: string} | null} */ (null),
   );
   const {rules, errors, valid} = validateForm(form);
+  const address = endpoint.trim();
+  const isAddressValid = address === '' || isEndpoint(address);
   const shown = showErrors ? errors : {};
 
   const fail = (/** @type {unknown} */ error) => setNotice({tone: 'critical', text: messageOf(error)});
@@ -68,6 +79,7 @@ function AppHome() {
     load().then((loaded) => {
       setStore(loaded);
       setForm(loaded.form);
+      setEndpoint(loaded.pixel?.endpoint ?? '');
       if (!loaded.valid) fail('A part of the saved rules is not valid, so it does not apply.');
     }, fail);
   }, []);
@@ -80,19 +92,24 @@ function AppHome() {
 
   async function save() {
     if (!store) return;
-    if (!valid) {
+    if (!valid || !isAddressValid) {
       setShowErrors(true);
       fail('Correct the marked fields.');
       return;
     }
     setSaving(true);
     try {
-      await saveMetafield(store.shopId, KEY, 'json', JSON.stringify(rules));
       // Read the state again: the merchant can also turn rules off in the store settings.
-      await applyActivations((await load()).activations, wantedActivations(rules));
+      const [data, pixel] = await Promise.all([loadData(), loadPixel()]);
+      // First the order fields: without them, orders lose the floor that the checkout asks for.
+      await createOrderFields(data);
+      await saveMetafield(store.shopId, KEY, 'json', JSON.stringify(rules));
+      await applyActivations(activationsOf(data), wantedActivations(rules));
+      await applyPixel(pixel, address);
       const saved = await load();
       setStore(saved);
       setForm(saved.form);
+      setEndpoint(saved.pixel?.endpoint ?? '');
       setShowErrors(false);
       setNotice({tone: 'success', text: 'Rules saved.'});
     } catch (error) {
@@ -165,6 +182,32 @@ function AppHome() {
           error={shown.payment}
           disabled={saving}
           onInput={(event) => edit({payment: event.currentTarget.value})}
+        />
+      </Rule>
+      <Rule
+        heading="Delivery details"
+        isSet={store.form.requireFloor}
+        enabled={store.activations['floor-check']?.enabled}
+      >
+        <s-checkbox
+          label="Require the floor at checkout"
+          details="The Large item notice asks for the floor and the lift. Add it in the checkout editor."
+          checked={form.requireFloor}
+          disabled={saving}
+          onChange={(event) => edit({requireFloor: event.currentTarget.checked})}
+        />
+      </Rule>
+      <Rule heading="Analytics" isSet={store.pixel !== null} enabled>
+        <s-url-field
+          label="Address that receives the events"
+          details="Starts with https://. It gets an event when checkout shows the notice, and when the buyer places the order. Leave it empty to send nothing."
+          value={endpoint}
+          error={showErrors && !isAddressValid ? 'Enter an address that starts with https://' : undefined}
+          disabled={saving}
+          onInput={(event) => {
+            setEndpoint(event.currentTarget.value);
+            setNotice(null);
+          }}
         />
       </Rule>
       <s-stack direction="inline">

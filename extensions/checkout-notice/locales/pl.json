@@ -1,0 +1,27 @@
+{
+  "checkout": {
+    "heading": "W zamówieniu jest duży produkt",
+    "limit": {
+      "one": "Limit dużych produktów w jednym zamówieniu: {{count}}.",
+      "few": "Limit dużych produktów w jednym zamówieniu: {{count}}.",
+      "many": "Limit dużych produktów w jednym zamówieniu: {{count}}.",
+      "other": "Limit dużych produktów w jednym zamówieniu: {{count}}."
+    },
+    "delivery": "Niektóre metody dostawy są dla niego niedostępne.",
+    "payment": "Niektóre metody płatności są dla niego niedostępne.",
+    "floor": "Piętro",
+    "floorOptional": "Piętro (opcjonalnie)",
+    "floorHelp": "Wpisz 0, jeśli to parter.",
+    "floorError": "Podaj piętro jako liczbę całkowitą od {{min}} do {{max}}",
+    "lift": "W budynku jest winda",
+    "saveError": "Nie zapisano informacji o dostawie. Spróbuj ponownie."
+  },
+  "order": {
+    "heading": "Dostawa dużego produktu",
+    "floor": "Piętro: {{floor}}",
+    "liftYes": "W budynku jest winda",
+    "liftNo": "W budynku nie ma windy",
+    "planned": "Sklep wykorzysta te informacje do zaplanowania dostawy.",
+    "missing": "Sklep nie zna jeszcze piętra. Skontaktuj się ze sklepem przed dostawą."
+  }
+}

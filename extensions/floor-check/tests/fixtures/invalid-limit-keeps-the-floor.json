@@ -1,0 +1,67 @@
+{
+  "payload": {
+    "export": "cart_validations_generate_run",
+    "target": "cart.validations.generate.run",
+    "input": {
+      "shop": {
+        "metafield": {
+          "jsonValue": {
+            "max_units": 0,
+            "require_floor": true
+          }
+        }
+      },
+      "localization": {
+        "language": {
+          "isoCode": "EN"
+        }
+      },
+      "buyerJourney": {
+        "step": "CHECKOUT_COMPLETION"
+      },
+      "cart": {
+        "metafield": {
+          "value": "true"
+        },
+        "deliveryGroups": [
+          {
+            "selectedDeliveryOption": {
+              "deliveryMethodType": "SHIPPING"
+            }
+          }
+        ],
+        "lines": [
+          {
+            "merchandise": {
+              "__typename": "CustomProduct"
+            }
+          },
+          {
+            "merchandise": {
+              "__typename": "ProductVariant",
+              "product": {
+                "metafield": {
+                  "value": "true"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "output": {
+      "operations": [
+        {
+          "validationAdd": {
+            "errors": [
+              {
+                "message": "Enter the floor for your large item on the checkout page, then pay again.",
+                "target": "$.cart"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

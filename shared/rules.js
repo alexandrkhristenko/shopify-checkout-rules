@@ -2,8 +2,8 @@
 export const MAX_NAMES = 20;
 const MAX_UNITS = 2147483647;
 
-/** @typedef {{max_units?: number, hidden_delivery?: string[], hidden_payment?: string[]}} Rules */
-/** @typedef {{units: string, delivery: string, payment: string}} Form Values as typed, one name per line */
+/** @typedef {{max_units?: number, hidden_delivery?: string[], hidden_payment?: string[], require_floor?: boolean}} Rules */
+/** @typedef {{units: string, delivery: string, payment: string, requireFloor: boolean}} Form Names are typed one per line */
 /** @typedef {{units?: string, delivery?: string, payment?: string}} FormErrors */
 
 /** @param {string} text */
@@ -44,6 +44,8 @@ export function validateForm(form) {
   if (payment.length > MAX_NAMES) errors.payment = `Enter up to ${MAX_NAMES} names`;
   else if (payment.length) rules.hidden_payment = payment;
 
+  if (form.requireFloor) rules.require_floor = true;
+
   const valid = Object.keys(errors).length === 0;
   return {rules: valid ? rules : {}, errors, valid};
 }
@@ -54,7 +56,7 @@ export function validateForm(form) {
  * @returns {{form: Form, valid: boolean}}
  */
 export function parseStored(json) {
-  const form = {units: '', delivery: '', payment: ''};
+  const form = {units: '', delivery: '', payment: '', requireFloor: false};
   if (!json) return {form, valid: true};
   let stored;
   try {
@@ -70,6 +72,8 @@ export function parseStored(json) {
     if (isUnits(stored.max_units)) form.units = String(stored.max_units);
     else valid = false;
   }
+  if (typeof stored.require_floor === 'boolean') form.requireFloor = stored.require_floor;
+  else if (stored.require_floor !== undefined) valid = false;
   for (const [field, names] of /** @type {const} */ ([
     ['delivery', stored.hidden_delivery],
     ['payment', stored.hidden_payment],

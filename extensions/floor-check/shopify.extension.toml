@@ -1,0 +1,18 @@
+api_version = "2026-07"
+
+[[extensions]]
+name = "t:name"
+handle = "floor-check"
+type = "function"
+uid = "b30d0ea7-b98e-3a9b-74d0-c8633c9a0a893a033090"
+description = "t:description"
+
+  [[extensions.targeting]]
+  target = "cart.validations.generate.run"
+  input_query = "src/cart_validations_generate_run.graphql"
+  export = "cart_validations_generate_run"
+
+  [extensions.build]
+  command = "cargo build --target=wasm32-unknown-unknown --release"
+  path = "target/wasm32-unknown-unknown/release/floor-check.wasm"
+  watch = [ "src/**/*.rs", "../../crates/rules/src/**/*.rs" ]
