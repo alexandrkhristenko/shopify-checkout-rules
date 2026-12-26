@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SHOPIFY_CLI_NO_ANALYTICS: 1
+
+jobs:
+  functions:
+    name: Function ${{ matrix.function }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        function: [unit-limit, delivery-rule, payment-rule, floor-check]
+    defaults:
+      run:
+        working-directory: extensions/${{ matrix.function }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown
+          rustup default stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: extensions/${{ matrix.function }}
+      - run: npm ci
+        working-directory: .
+      # --all also checks the shared crate.
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --target wasm32-unknown-unknown --release -- -D warnings
+      - run: cargo build --locked --target wasm32-unknown-unknown --release
+      - run: npm test -- --run
+
+  extensions:
+    name: Admin, checkout and pixel
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test:unit
