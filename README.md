@@ -93,7 +93,7 @@ npm run dev
 
 Then, in the admin of your store:
 
-1. Open a product, add the **Bulky product** block and mark the product as bulky.
+1. Open a product, add the **Bulky product** block and mark the product as bulky. Pin the block to keep it on product pages.
 2. Open **Checkout Rules**, set the rules and click **Save rules**.
 3. Open the checkout editor and add the **Large item notice** block to the checkout and the Thank you page, and the **Large item details** block to the Order status page.
 
