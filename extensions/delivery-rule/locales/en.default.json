@@ -1,4 +1,4 @@
 {
-  "name": "delivery-rule",
-  "description": "delivery-rule"
+  "name": "Delivery of large items",
+  "description": "Hides delivery methods that cannot carry a large item"
 }

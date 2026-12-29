@@ -1,0 +1,74 @@
+{
+  "payload": {
+    "export": "cart_validations_generate_run",
+    "target": "cart.validations.generate.run",
+    "input": {
+      "shop": {
+        "metafield": {
+          "jsonValue": {
+            "require_floor": true
+          }
+        }
+      },
+      "localization": {
+        "language": {
+          "isoCode": "EN"
+        }
+      },
+      "buyerJourney": {
+        "step": "CHECKOUT_COMPLETION"
+      },
+      "cart": {
+        "metafield": {
+          "value": "true"
+        },
+        "deliveryGroups": [
+          {
+            "selectedDeliveryOption": {
+              "deliveryMethodType": "SHIPPING"
+            },
+            "cartLines": [
+              {
+                "id": "gid://shopify/CartLine/0"
+              },
+              {
+                "id": "gid://shopify/CartLine/1"
+              }
+            ]
+          }
+        ],
+        "lines": [
+          {
+            "merchandise": {
+              "__typename": "CustomProduct"
+            },
+            "id": "gid://shopify/CartLine/0"
+          },
+          {
+            "merchandise": {
+              "__typename": "ProductVariant",
+              "product": {
+                "metafield": {
+                  "value": "true"
+                }
+              }
+            },
+            "id": "gid://shopify/CartLine/1"
+          }
+        ],
+        "floor": {
+          "value": "4"
+        }
+      }
+    },
+    "output": {
+      "operations": [
+        {
+          "validationAdd": {
+            "errors": []
+          }
+        }
+      ]
+    }
+  }
+}

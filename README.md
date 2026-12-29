@@ -64,7 +64,8 @@ The Functions share [one Rust crate](crates/rules) that reads the settings.
 
 - **The server enforces the rules, the UI only explains them.** Shopify has deprecated the way for UI extensions to block checkout, so a Validation Function requires the floor.
 - **The limit applies at checkout, not in the cart.** Shopify refuses every cart change that returns an error, even one that removes units. A limit in the cart would lock a cart that is already over it.
-- **The rules never leave a buyer without a method.** If a rule would hide the last delivery or payment method, it hides nothing.
+- **The rules do not hide the last method.** If a rule would hide every delivery or payment method, it hides nothing.
+- **A failed save does not trap the buyer.** The floor is saved before the mark "floor is missing" is removed, the Function accepts a cart that has both, and the notice offers to try again.
 - **Invalid settings turn off one rule, not the checkout.** Each rule is read on its own.
 - **Large carts stay within the platform limits.** Tests check the instructions of each Function on carts with 200 and 500 lines.
 - **The pixel sends no personal data.** An event holds its name, the number of large items and the active rules.
@@ -104,13 +105,15 @@ npm test
 npm run typecheck
 ```
 
-The tests need no Shopify account. They run the compiled Functions on carts with known results, and check the forms, the saved answers and the pixel events. CI runs all of this, `cargo fmt` and `clippy` on every push to `main` and every pull request.
+The tests need no Shopify account. They run the compiled Functions on carts with known results, and render the checkout notice, the Thank you page and the settings page with a fake Shopify: a refused save, a buyer who collects the item, a Function that cannot be turned on. CI runs all of this, `cargo fmt` and `clippy` on every push to `main` and every pull request.
 
 ## Limitations
 
 - The checkout notice, and custom apps that contain Functions, work only on Shopify Plus and development stores.
 - Buyers see the texts in English or Polish. Other languages show English.
 - Methods are matched by name. If the merchant renames a delivery or payment method, they must also change its name in the app.
+- If the merchant turns a Function off in the store settings and not in the app, the checkout notice still mentions its rule.
+- Shopify lists some entries that are not real payment methods, such as gift cards. The app knows them by their English names.
 - Express checkouts, such as Apple Pay, skip the questions about the floor and the lift. The order pages then ask the buyer to contact the store.
 - Pixel numbers are incomplete, because buyers can refuse tracking.
 - The repository has no server that receives the pixel events.

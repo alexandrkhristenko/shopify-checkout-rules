@@ -1,4 +1,4 @@
 {
-  "name": "floor-check",
-  "description": "floor-check"
+  "name": "Floor for large items",
+  "description": "Refuses orders without the floor when the merchant requires it"
 }

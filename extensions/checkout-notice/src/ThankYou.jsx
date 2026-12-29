@@ -11,6 +11,7 @@ function Extension() {
     <OrderDetails
       lines={shopify.lines.value}
       appMetafields={shopify.appMetafields.value}
+      deliveryGroups={shopify.deliveryGroups.value}
       owner="cart"
       translate={(key, options) => shopify.i18n.translate(key, options)}
     />

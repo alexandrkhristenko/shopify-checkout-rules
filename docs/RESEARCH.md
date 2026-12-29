@@ -30,6 +30,7 @@ Checked against shopify.dev and a dev store on 2026-12-27, except the items unde
 | Hide the payment method "Cash on Delivery (COD)" | Checkout offers it for a small product, and only the credit card for a bulky one |
 | Hide the payment method "Gift card" | The discount field no longer accepts gift cards |
 | Reload the checkout after entering the floor | The floor and the lift stay |
+| Enter the floor 999, then clear the required floor | The field shows an error both times. A valid floor removes it |
 | Replace the bulky product with a small one | The notice disappears and the saved answers are removed |
 | Pay without the required floor | The checkout refuses the order until the buyer enters the floor |
 | Place a test order with a floor | The Thank you page, the Order status page and the order metafields have the floor and the lift |
@@ -42,5 +43,7 @@ Checked against shopify.dev and a dev store on 2026-12-27, except the items unde
 
 - Names of delivery methods in a store that translates them.
 - What the buyer sees if every delivery method is hidden.
+- Pickup in checkout: the demo store does not offer it, so only the tests cover it.
+- The button that saves the floor again after an error. Only the tests make a save fail.
 - Whether an express payment is refused after a visit to the checkout without a floor.
 - That a receiver gets the `order_completed` event. After a test order the pixel cleared its stored notice, which it does just before sending.

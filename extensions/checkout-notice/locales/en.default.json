@@ -5,14 +5,14 @@
       "one": "You can order up to {{count}} large item at a time.",
       "other": "You can order up to {{count}} large items at a time."
     },
-    "delivery": "Some delivery methods are not available for it.",
-    "payment": "Some payment methods are not available for it.",
-    "floor": "Floor",
-    "floorOptional": "Floor (optional)",
-    "floorHelp": "Enter 0 for the ground floor.",
+    "delivery": "Some delivery methods may not be available for it.",
+    "payment": "Some payment methods may not be available for it.",
+    "floor": "Floor (0 is the ground floor)",
+    "floorOptional": "Floor, optional (0 is the ground floor)",
     "floorError": "Enter the floor as a whole number from {{min}} to {{max}}",
     "lift": "The building has a lift",
-    "saveError": "Your delivery details were not saved. Try again."
+    "saveError": "Your delivery details were not saved.",
+    "retry": "Try again"
   },
   "order": {
     "heading": "Delivery of your large item",
@@ -20,6 +20,6 @@
     "liftYes": "The building has a lift",
     "liftNo": "The building has no lift",
     "planned": "The store uses these details to plan the delivery.",
-    "missing": "The store does not know your floor yet. Contact the store before the delivery."
+    "missing": "The store does not know your floor. If this item is delivered to you, contact the store before the delivery."
   }
 }

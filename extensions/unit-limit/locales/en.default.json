@@ -1,4 +1,4 @@
 {
-  "name": "unit-limit",
-  "description": "unit-limit"
+  "name": "Unit limit for large items",
+  "description": "Refuses orders with more large items than the merchant allows"
 }

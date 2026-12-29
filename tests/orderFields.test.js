@@ -4,12 +4,12 @@ import {createOrderFields} from '../shared/orderFields.js';
 const existing = (...keys) => ({metafieldDefinitions: {nodes: keys.map((key) => ({key}))}});
 
 /** @param {(definition: any) => boolean} fails */
-function recordFields(fails = () => false) {
+function recordFields(fails = () => false, code = 'PINNED_LIMIT_REACHED') {
   const created = [];
   vi.stubGlobal('fetch', async (_, {body}) => {
     const {definition} = JSON.parse(body).variables;
     created.push([definition.key, definition.type, definition.pin]);
-    const userErrors = fails(definition) ? [{message: 'Refused'}] : [];
+    const userErrors = fails(definition) ? [{message: 'Refused', code}] : [];
     return {ok: true, json: async () => ({data: {metafieldDefinitionCreate: {userErrors}}})};
   });
   return created;
@@ -39,6 +39,12 @@ test('creates a field without a pin when it cannot be pinned', async () => {
     ['floor', 'number_integer', true],
     ['floor', 'number_integer', false],
   ]);
+});
+
+test('does not create a field without a pin after another error', async () => {
+  const created = recordFields(() => true, 'INVALID');
+  await expect(createOrderFields(existing('lift'))).rejects.toThrow('Refused');
+  expect(created).toHaveLength(1);
 });
 
 test('reports a field that cannot be created', async () => {

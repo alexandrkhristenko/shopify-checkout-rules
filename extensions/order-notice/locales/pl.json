@@ -5,6 +5,6 @@
     "liftYes": "W budynku jest winda",
     "liftNo": "W budynku nie ma windy",
     "planned": "Sklep wykorzysta te informacje do zaplanowania dostawy.",
-    "missing": "Sklep nie zna jeszcze piętra. Skontaktuj się ze sklepem przed dostawą."
+    "missing": "Sklep nie zna piętra. Jeśli ten produkt ma zostać dostarczony, skontaktuj się ze sklepem przed dostawą."
   }
 }

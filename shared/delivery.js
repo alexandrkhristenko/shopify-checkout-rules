@@ -18,7 +18,7 @@ export const ANSWER_TYPES = /** @type {const} */ ({
  *   | {type: 'updateCartMetafield', metafield: {namespace: string, key: string, value: string, type: string}}} Change
  */
 /** @typedef {{target: {type: string, id: string}, metafield: {key: string, value: string | number | boolean}}} AppMetafield */
-/** @typedef {{quantity: number, merchandise: {product?: {id: string}}}} Line */
+/** @typedef {{id: string, quantity: number, merchandise: {product?: {id: string}}}} Line */
 
 // Ids come both as a number and as gid://shopify/Product/1.
 const numericId = (/** @type {string | undefined} */ id) => id?.split('/').pop();
@@ -27,7 +27,7 @@ const numericId = (/** @type {string | undefined} */ id) => id?.split('/').pop()
  * @param {Line[]} lines
  * @param {AppMetafield[]} appMetafields
  */
-export function bulkyUnits(lines, appMetafields) {
+export function bulkyLines(lines, appMetafields) {
   const bulky = new Set(
     appMetafields
       .filter(
@@ -36,10 +36,11 @@ export function bulkyUnits(lines, appMetafields) {
       )
       .map(({target}) => numericId(target.id)),
   );
-  return lines
-    .filter(({merchandise}) => bulky.has(numericId(merchandise.product?.id)))
-    .reduce((sum, {quantity}) => sum + quantity, 0);
+  return lines.filter(({merchandise}) => bulky.has(numericId(merchandise.product?.id)));
 }
+
+export const unitsOf = (/** @type {Line[]} */ lines) =>
+  lines.reduce((sum, {quantity}) => sum + quantity, 0);
 
 /**
  * The rules that the functions apply, without the invalid ones.
@@ -59,13 +60,20 @@ export function activeRules(appMetafields) {
 }
 
 /**
- * True when the buyer collects the whole order, so nobody carries it to a floor.
- * @param {{selectedDeliveryOption?: {handle: string}, deliveryOptions: {handle: string, type: string}[]}[]} groups
+ * True when the buyer collects every bulky item, so nobody carries one to a floor.
+ * @param {{
+ *   targetedCartLines: {id: string}[],
+ *   selectedDeliveryOption?: {handle: string},
+ *   deliveryOptions: {handle: string, type: string}[],
+ * }[]} groups
+ * @param {Line[]} bulky
  */
-export function isPickup(groups) {
+export function isCollected(groups, bulky) {
+  const ids = new Set(bulky.map(({id}) => id));
+  const bulkyGroups = groups.filter(({targetedCartLines}) => targetedCartLines.some(({id}) => ids.has(id)));
   return (
-    groups.length > 0 &&
-    groups.every(({selectedDeliveryOption, deliveryOptions}) => {
+    bulkyGroups.length > 0 &&
+    bulkyGroups.every(({selectedDeliveryOption, deliveryOptions}) => {
       const selected = deliveryOptions.find(({handle}) => handle === selectedDeliveryOption?.handle);
       return selected?.type === 'pickup' || selected?.type === 'pickupPoint';
     })

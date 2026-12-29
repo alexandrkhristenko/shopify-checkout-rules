@@ -1,4 +1,4 @@
-import {adminRequest} from './admin.js';
+import {UserError, adminRequest} from './admin.js';
 import {ANSWER_TYPES} from './delivery.js';
 
 const FIELDS = [
@@ -14,7 +14,7 @@ export const ORDER_FIELDS = `
 const createField = (field) =>
   adminRequest(
     `mutation CreateField($definition: MetafieldDefinitionInput!) {
-      metafieldDefinitionCreate(definition: $definition) { userErrors { message } }
+      metafieldDefinitionCreate(definition: $definition) { userErrors { message code } }
     }`,
     {
       definition: {
@@ -39,8 +39,10 @@ export async function createOrderFields({metafieldDefinitions}) {
     if (existing.has(field.key)) continue;
     try {
       await createField({...field, pin: true});
-    } catch {
+    } catch (error) {
       // A store can have only a limited number of pinned metafields. The field matters more.
+      const isPinRefused = error instanceof UserError && error.codes.includes('PINNED_LIMIT_REACHED');
+      if (!isPinRefused) throw error;
       await createField({...field, pin: false});
     }
   }

@@ -1,3 +1,12 @@
+/** Shopify understood the request and refused it. */
+export class UserError extends Error {
+  /** @param {{message: string, code?: string}[]} errors */
+  constructor(errors) {
+    super(errors.map(({message}) => message).join('. '));
+    this.codes = errors.map(({code}) => code);
+  }
+}
+
 /**
  * Runs an Admin API operation as the app, straight from the extension.
  * @param {string} query
@@ -5,7 +14,7 @@
  * @param {string} [ignoredCode] Code of an error that is an expected answer
  */
 export async function adminRequest(query, variables, ignoredCode) {
-  const response = await fetch('shopify:admin/api/2026-07/graphql.json', {
+  const response = await fetch('shopify:admin/api/2026-10/graphql.json', {
     method: 'POST',
     body: JSON.stringify({query, variables}),
   });
@@ -18,7 +27,7 @@ export async function adminRequest(query, variables, ignoredCode) {
   for (const payload of Object.values(data)) {
     const userErrors = /** @type {any} */ (payload)?.userErrors;
     if (userErrors?.length) {
-      throw new Error(userErrors.map((/** @type {any} */ e) => e.message).join('. '));
+      throw new UserError(userErrors);
     }
   }
   return data;

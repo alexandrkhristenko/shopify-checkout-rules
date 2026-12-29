@@ -61,7 +61,8 @@ The four Functions share one Rust crate for the settings.
 - `floor-check` enforces it, not the notice: Shopify has deprecated the way for UI extensions to block checkout.
 - While a required floor is empty, the notice sets the cart metafield `$app:floor_missing`. `floor-check` refuses only carts with that mark, so buyers who never saw the notice, such as in an express checkout from the product page, can still order.
 - The mark stays on the cart. If a buyer leaves the checkout and then pays with an express button, the order is refused, and the message says where to enter the floor.
-- `floor-check` never refuses an order that the buyer collects.
+- `floor-check` never refuses an order when the buyer collects every bulky item. Small items do not matter.
+- `floor-check` accepts a cart that has a floor, also when the mark is still there because its removal failed.
 - If the order no longer has a bulky product, or the buyer collects it, the notice removes the answers.
 - Express checkouts skip the form. The Thank you and Order status pages then ask the buyer to contact the store.
 
@@ -86,7 +87,7 @@ The four Functions share one Rust crate for the settings.
 
 - Functions: fixtures for each rule, empty and invalid settings, the last method of a group, several delivery groups, and platform limits on carts with 200 and 500 lines.
 - Admin pages: unit tests for the form, for the stored settings, and for turning Functions on and off.
-- UI: unit tests for the choice of messages and for the validation of the form.
+- UI: unit tests for the choice of messages, and tests that render the checkout notice, the Thank you page and the settings page with a fake Shopify.
 - Pixel: unit tests for the events.
 - One end-to-end check on the demo store: a bulky and a small product, from the cart to the Order status page.
 - CI runs everything except the demo store check.

@@ -45,6 +45,20 @@ test('creates, turns on, and turns off only what differs', async () => {
   ]);
 });
 
+test('one function that fails does not stop the others', async () => {
+  const requests = [];
+  vi.stubGlobal('fetch', async (_, {body}) => {
+    const {query} = JSON.parse(body);
+    requests.push(query.match(/\b(\w+Create)\(/)[1]);
+    const userErrors = query.includes('validationCreate') ? [{message: 'Limit reached'}] : [];
+    return {ok: true, json: async () => ({data: {payload: {userErrors}}})};
+  });
+  await expect(applyActivations({}, {'unit-limit': true, 'delivery-rule': true, 'payment-rule': true})).rejects.toThrow(
+    '"Limit of bulky products" was not turned on: Limit reached',
+  );
+  expect(requests).toEqual(['validationCreate', 'deliveryCustomizationCreate', 'paymentCustomizationCreate']);
+});
+
 test('does nothing when the state is already right', async () => {
   const requests = recordRequests();
   await applyActivations(

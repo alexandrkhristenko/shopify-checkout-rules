@@ -114,6 +114,8 @@ function AppHome() {
       setNotice({tone: 'success', text: 'Rules saved.'});
     } catch (error) {
       fail(error);
+      // A part can be saved, so the badges must show the real state. The form keeps what was typed.
+      await load().then(setStore, () => {});
     }
     setSaving(false);
   }

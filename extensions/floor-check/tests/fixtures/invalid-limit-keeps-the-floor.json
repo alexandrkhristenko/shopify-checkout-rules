@@ -27,14 +27,23 @@
           {
             "selectedDeliveryOption": {
               "deliveryMethodType": "SHIPPING"
-            }
+            },
+            "cartLines": [
+              {
+                "id": "gid://shopify/CartLine/0"
+              },
+              {
+                "id": "gid://shopify/CartLine/1"
+              }
+            ]
           }
         ],
         "lines": [
           {
             "merchandise": {
               "__typename": "CustomProduct"
-            }
+            },
+            "id": "gid://shopify/CartLine/0"
           },
           {
             "merchandise": {
@@ -44,9 +53,11 @@
                   "value": "true"
                 }
               }
-            }
+            },
+            "id": "gid://shopify/CartLine/1"
           }
-        ]
+        ],
+        "floor": null
       }
     },
     "output": {

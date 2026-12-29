@@ -29,7 +29,8 @@
   "private": true,
   "devDependencies": {
     "@shopify/shopify-function-test-helpers": "^1.0.0",
-    "vitest": "^4.1.12",
-    "typescript": "^5.9.3"
+    "happy-dom": "^21.0.4",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
   }
 }

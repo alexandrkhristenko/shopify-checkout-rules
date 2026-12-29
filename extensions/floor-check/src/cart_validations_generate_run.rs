@@ -2,6 +2,7 @@ use super::schema;
 use schema::cart_validations_generate_run::input::cart::lines::Merchandise;
 use shopify_function::prelude::*;
 use shopify_function::Result;
+use std::collections::HashSet;
 
 #[shopify_function]
 fn cart_validations_generate_run(
@@ -22,16 +23,31 @@ fn cart_validations_generate_run(
         .cart()
         .metafield()
         .is_some_and(|metafield| metafield.value() == "true");
-    let has_bulky = input
+    // The notice saves the floor before it removes the mark, so a removal that failed is harmless.
+    let has_floor = input.cart().floor().is_some();
+    let bulky_ids: HashSet<&str> = input
         .cart()
         .lines()
         .iter()
-        .any(|line| is_bulky(line.merchandise()));
+        .filter(|line| is_bulky(line.merchandise()))
+        .map(|line| line.id().as_str())
+        .collect();
 
-    // The notice removes its mark when the buyer chooses pickup, but that save can fail.
-    let groups = input.cart().delivery_groups();
-    let is_pickup = !groups.is_empty()
-        && groups.iter().all(|group| {
+    // Nobody carries a collected item to a floor. The notice removes its mark when the buyer chooses
+    // pickup, but that save can fail too.
+    let mut bulky_groups = input
+        .cart()
+        .delivery_groups()
+        .iter()
+        .filter(|group| {
+            group
+                .cart_lines()
+                .iter()
+                .any(|line| bulky_ids.contains(line.id().as_str()))
+        })
+        .peekable();
+    let is_collected = bulky_groups.peek().is_some()
+        && bulky_groups.all(|group| {
             group.selected_delivery_option().is_some_and(|option| {
                 matches!(
                     option.delivery_method_type(),
@@ -47,7 +63,13 @@ fn cart_validations_generate_run(
         "Enter the floor for your large item on the checkout page, then pay again."
     };
 
-    let errors = if is_completion && is_required && is_missing && has_bulky && !is_pickup {
+    let is_refused = is_completion
+        && is_required
+        && is_missing
+        && !has_floor
+        && !bulky_ids.is_empty()
+        && !is_collected;
+    let errors = if is_refused {
         vec![schema::ValidationError {
             message: message.to_owned(),
             target: "$.cart".to_owned(),

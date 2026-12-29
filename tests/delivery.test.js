@@ -2,20 +2,23 @@ import {describe, expect, test} from 'vitest';
 import {
   activeRules,
   answersToSave,
-  bulkyUnits,
+  bulkyLines,
   changesBetween,
+  isCollected,
   isLoaded,
-  isPickup,
   parseFloor,
   readSaved,
   syncAction,
+  unitsOf,
 } from '../shared/delivery.js';
 
 const bulky = (id, value = 'true') => ({target: {type: 'product', id}, metafield: {key: 'bulky', value}});
 const rules = (value) => [{target: {type: 'shop', id: '1'}, metafield: {key: 'rules', value}}];
-const line = (id, quantity) => ({quantity, merchandise: {product: {id: `gid://shopify/Product/${id}`}}});
+const line = (id, quantity) => ({id: `line-${id}`, quantity, merchandise: {product: {id: `gid://shopify/Product/${id}`}}});
 
-describe('bulkyUnits', () => {
+const bulkyUnits = (lines, metafields) => unitsOf(bulkyLines(lines, metafields));
+
+describe('the units of bulky products', () => {
   test('adds up only bulky products, with both kinds of id', () => {
     const metafields = [bulky('1'), bulky('gid://shopify/Product/2', true), bulky('3', 'false')];
     expect(bulkyUnits([line(1, 2), line(2, 3), line(3, 10), line(4, 10)], metafields)).toBe(5);
@@ -46,21 +49,28 @@ describe('activeRules', () => {
   );
 });
 
-describe('isPickup', () => {
-  const group = (type) => ({
+describe('isCollected', () => {
+  const group = (type, ...lines) => ({
+    targetedCartLines: lines.map((id) => ({id: `line-${id}`})),
     selectedDeliveryOption: {handle: 'a'},
     deliveryOptions: [{handle: 'a', type}, {handle: 'b', type: 'shipping'}],
   });
+  const large = [line(1, 1), line(2, 1)];
 
-  test('needs pickup for the whole order', () => {
-    expect(isPickup([group('pickup'), group('pickupPoint')])).toBe(true);
-    expect(isPickup([group('pickup'), group('shipping')])).toBe(false);
-    expect(isPickup([group('local')])).toBe(false);
+  test('needs pickup for every bulky item', () => {
+    expect(isCollected([group('pickup', 1), group('pickupPoint', 2)], large)).toBe(true);
+    expect(isCollected([group('pickup', 1), group('shipping', 2)], large)).toBe(false);
+    expect(isCollected([group('local', 1, 2)], large)).toBe(false);
+  });
+
+  test('does not look at the small items', () => {
+    expect(isCollected([group('pickup', 1, 2), group('shipping', 3)], large)).toBe(true);
+    expect(isCollected([group('shipping', 1, 2), group('pickup', 3)], large)).toBe(false);
   });
 
   test('is false before the buyer has delivery options', () => {
-    expect(isPickup([])).toBe(false);
-    expect(isPickup([{deliveryOptions: []}])).toBe(false);
+    expect(isCollected([], large)).toBe(false);
+    expect(isCollected([{targetedCartLines: [{id: 'line-1'}], deliveryOptions: []}], large)).toBe(false);
   });
 });
 

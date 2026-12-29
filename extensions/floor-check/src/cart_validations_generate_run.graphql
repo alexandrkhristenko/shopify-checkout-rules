@@ -16,12 +16,19 @@ query Input {
     metafield(namespace: "$app", key: "floor_missing") {
       value
     }
+    floor: metafield(namespace: "$app", key: "floor") {
+      value
+    }
     deliveryGroups {
+      cartLines {
+        id
+      }
       selectedDeliveryOption {
         deliveryMethodType
       }
     }
     lines {
+      id
       merchandise {
         __typename
         ... on ProductVariant {

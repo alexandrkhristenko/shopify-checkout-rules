@@ -1,4 +1,4 @@
-import {adminRequest} from './admin.js';
+import {adminRequest, messageOf} from './admin.js';
 
 /** @typedef {'unit-limit' | 'delivery-rule' | 'payment-rule' | 'floor-check'} Handle */
 /** @typedef {{id: string, enabled: boolean}} Activation */
@@ -68,19 +68,27 @@ const FUNCTIONS = {
 };
 
 /**
- * Turns the functions on or off, and changes only those that differ.
+ * Turns the functions on or off, and changes only those that differ. One that fails does not stop
+ * the others, and the error names it.
  * @param {Activations} current
  * @param {Record<Handle, boolean>} wanted
  */
 export async function applyActivations(current, wanted) {
+  /** @type {string[]} */
+  const failed = [];
   for (const [key, enabled] of Object.entries(wanted)) {
     const handle = /** @type {Handle} */ (key);
     const {create, update, input, title} = FUNCTIONS[handle];
     const existing = current[handle];
-    if (existing && existing.enabled !== enabled) {
-      await adminRequest(update, {id: existing.id, input: input(enabled)});
-    } else if (!existing && enabled) {
-      await adminRequest(create, {input: {...input(true), functionHandle: handle, title}});
+    try {
+      if (existing && existing.enabled !== enabled) {
+        await adminRequest(update, {id: existing.id, input: input(enabled)});
+      } else if (!existing && enabled) {
+        await adminRequest(create, {input: {...input(true), functionHandle: handle, title}});
+      }
+    } catch (error) {
+      failed.push(`"${title}" was not turned ${enabled ? 'on' : 'off'}: ${messageOf(error)}`);
     }
   }
+  if (failed.length) throw new Error(failed.join('. '));
 }

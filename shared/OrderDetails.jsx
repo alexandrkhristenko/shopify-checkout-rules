@@ -1,16 +1,18 @@
-import {bulkyUnits, readSaved} from './delivery.js';
+import {bulkyLines, isCollected, readSaved} from './delivery.js';
 
 /**
  * The same details on the Thank you and Order status pages.
  * @param {{
  *   lines: import('./delivery.js').Line[],
  *   appMetafields: import('./delivery.js').AppMetafield[],
+ *   deliveryGroups?: Parameters<typeof isCollected>[0],
  *   owner: 'cart' | 'order',
  *   translate: (key: string, options?: Record<string, string>) => string,
  * }} props
  */
-export function OrderDetails({lines, appMetafields, owner, translate}) {
-  if (bulkyUnits(lines, appMetafields) === 0) return null;
+export function OrderDetails({lines, appMetafields, deliveryGroups = [], owner, translate}) {
+  const bulky = bulkyLines(lines, appMetafields);
+  if (bulky.length === 0 || isCollected(deliveryGroups, bulky)) return null;
   const {floor, lift} = readSaved(appMetafields, owner);
   return (
     <s-section heading={translate('order.heading')}>

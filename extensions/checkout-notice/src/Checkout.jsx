@@ -7,13 +7,14 @@ import {
   MIN_FLOOR,
   activeRules,
   answersToSave,
-  bulkyUnits,
+  bulkyLines,
   changesBetween,
+  isCollected,
   isLoaded,
-  isPickup,
   parseFloor,
   readSaved,
   syncAction,
+  unitsOf,
 } from '../../../shared/delivery.js';
 
 export default async () => {
@@ -48,11 +49,12 @@ function Notice() {
   const [saveFailed, setSaveFailed] = useState(false);
 
   const rules = activeRules(appMetafields);
-  const units = bulkyUnits(shopify.lines.value, appMetafields);
+  const bulky = bulkyLines(shopify.lines.value, appMetafields);
+  const units = unitsOf(bulky);
   const hasBulky = units > 0;
   const {canSetCartMetafields, canDeleteCartMetafield} = shopify.instructions.value.metafields;
   const canSave = canSetCartMetafields && canDeleteCartMetafield;
-  const needsFloor = hasBulky && !isPickup(shopify.deliveryGroups.value);
+  const needsFloor = hasBulky && !isCollected(shopify.deliveryGroups.value, bulky);
   // Before the merchant saves the rules, orders have no fields for the answers.
   const asksFloor = needsFloor && canSave && isLoaded(appMetafields);
 
@@ -83,20 +85,25 @@ function Notice() {
 
   if (!hasBulky) return null;
 
+  const hasRules = rules.maxUnits !== null || rules.delivery || rules.payment;
+
   return (
     <s-section heading={translate('checkout.heading')}>
       <s-stack gap="base">
-        <s-unordered-list>
-          {rules.maxUnits !== null && (
-            <s-list-item>{translate('checkout.limit', {count: rules.maxUnits})}</s-list-item>
-          )}
-          {rules.delivery && <s-list-item>{translate('checkout.delivery')}</s-list-item>}
-          {rules.payment && <s-list-item>{translate('checkout.payment')}</s-list-item>}
-        </s-unordered-list>
+        {hasRules && (
+          <s-unordered-list>
+            {rules.maxUnits !== null && (
+              <s-list-item>{translate('checkout.limit', {count: rules.maxUnits})}</s-list-item>
+            )}
+            {rules.delivery && <s-list-item>{translate('checkout.delivery')}</s-list-item>}
+            {rules.payment && <s-list-item>{translate('checkout.payment')}</s-list-item>}
+          </s-unordered-list>
+        )}
         {asksFloor && (
           <s-stack gap="base">
             <s-number-field
               label={translate(rules.requireFloor ? 'checkout.floor' : 'checkout.floorOptional')}
+              required={rules.requireFloor}
               min={MIN_FLOOR}
               max={MAX_FLOOR}
               step={1}
@@ -113,23 +120,32 @@ function Notice() {
               onChange={(event) => {
                 const {value} = fieldOf(event);
                 setFloor(value);
-                setShowError(value.trim() !== '' && parseFloor(value) === null);
+                setShowError(parseFloor(value) === null && (rules.requireFloor || value.trim() !== ''));
                 save(value, lift);
               }}
             />
-            <s-text color="subdued">{translate('checkout.floorHelp')}</s-text>
-            <s-checkbox
-              label={translate('checkout.lift')}
-              checked={lift}
-              onChange={(event) => {
-                const {checked} = fieldOf(event);
-                setLift(checked);
-                save(floor, checked);
-              }}
-            />
+            {/* The lift is saved only together with the floor. */}
+            {(rules.requireFloor || parseFloor(floor) !== null) && (
+              <s-checkbox
+                label={translate('checkout.lift')}
+                checked={lift}
+                onChange={(event) => {
+                  const {checked} = fieldOf(event);
+                  setLift(checked);
+                  save(floor, checked);
+                }}
+              />
+            )}
           </s-stack>
         )}
-        {saveFailed && <s-banner tone="critical">{translate('checkout.saveError')}</s-banner>}
+        {saveFailed && (
+          <s-banner tone="critical">
+            <s-stack gap="base">
+              <s-text>{translate('checkout.saveError')}</s-text>
+              <s-button onClick={() => save(floor, lift)}>{translate('checkout.retry')}</s-button>
+            </s-stack>
+          </s-banner>
+        )}
       </s-stack>
     </s-section>
   );

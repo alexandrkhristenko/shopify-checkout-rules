@@ -25,20 +25,31 @@
         "deliveryGroups": [
           {
             "selectedDeliveryOption": {
-              "deliveryMethodType": "PICK_UP"
-            }
+              "deliveryMethodType": "SHIPPING"
+            },
+            "cartLines": [
+              {
+                "id": "gid://shopify/CartLine/0"
+              }
+            ]
           },
           {
             "selectedDeliveryOption": {
-              "deliveryMethodType": "SHIPPING"
-            }
+              "deliveryMethodType": "PICK_UP"
+            },
+            "cartLines": [
+              {
+                "id": "gid://shopify/CartLine/1"
+              }
+            ]
           }
         ],
         "lines": [
           {
             "merchandise": {
               "__typename": "CustomProduct"
-            }
+            },
+            "id": "gid://shopify/CartLine/0"
           },
           {
             "merchandise": {
@@ -48,21 +59,18 @@
                   "value": "true"
                 }
               }
-            }
+            },
+            "id": "gid://shopify/CartLine/1"
           }
-        ]
+        ],
+        "floor": null
       }
     },
     "output": {
       "operations": [
         {
           "validationAdd": {
-            "errors": [
-              {
-                "message": "Enter the floor for your large item on the checkout page, then pay again.",
-                "target": "$.cart"
-              }
-            ]
+            "errors": []
           }
         }
       ]
