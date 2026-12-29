@@ -120,6 +120,10 @@ The tests need no Shopify account. They run the compiled Functions on carts with
 - Pixel numbers are incomplete, because buyers can refuse tracking.
 - The repository has no server that receives the pixel events.
 
+## Author
+
+Built by [Oleksandr Khrystenko](https://khrystenko.dev), senior web developer & team lead.
+
 ## License
 
 [MIT](LICENSE)
