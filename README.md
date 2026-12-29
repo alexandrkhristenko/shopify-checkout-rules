@@ -4,6 +4,8 @@
 
 A Shopify app for stores that sell large items next to small ones. The merchant marks a product as bulky, and the checkout applies the right rules and tells the buyer why. The app has no server and no database. Everything runs on Shopify.
 
+[Watch the video](https://khrystenko.dev/shopify-apps#checkout-rules) (79 seconds, no sound).
+
 | Checkout with a small item | Checkout with a large item |
 | --- | --- |
 | <img src="docs/images/checkout-small.png" alt="Checkout that offers standard and express delivery, credit card and cash on delivery"> | <img src="docs/images/checkout-large.png" alt="Checkout that offers only standard delivery and credit card, and asks for the floor and the lift"> |
