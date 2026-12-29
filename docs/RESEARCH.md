@@ -1,6 +1,6 @@
 # Checkout rules on Shopify: constraints
 
-Checked against shopify.dev and a dev store on 2026-12-27, except the items under "To verify".
+Checked against shopify.dev and a dev store on 2026-12-27, except the items under "Not verified".
 
 ## Constraints that shape the design
 
@@ -38,7 +38,7 @@ Checked against shopify.dev and a dev store on 2026-12-27, except the items unde
 | Names in an English checkout | The Function receives the Polish delivery names, the same ones that checkout shows |
 | Payment entries in the input | "Deferred", "(for testing) Bogus Gateway" and "Gift card". Checkout does not show "Deferred" |
 
-## To verify on the demo store
+## Not verified
 
 - Names of delivery methods in a store that translates them.
 - What the buyer sees if every delivery method is hidden.

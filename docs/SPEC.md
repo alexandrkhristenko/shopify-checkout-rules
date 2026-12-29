@@ -1,6 +1,6 @@
 # Checkout Rules: spec
 
-Status: approved on 2026-12-27.
+Status: built. Approved on 2026-12-27.
 
 ## Goal
 
@@ -57,7 +57,7 @@ The four Functions share one Rust crate for the settings.
 - The answers are cart metafields of the app, `$app:floor` and `$app:lift`. Shopify copies them to the order, because the order has the same metafields with the "cart to order copyable" capability.
 - The app creates the order metafields when the merchant saves the rules, and pins them, so that the order page shows them. Until then the notice does not ask for the floor.
 - These order metafields need the `write_orders` scope. The app does not read or change orders in any other way. Cart attributes need no scope, but Shopify has deprecated changing them from checkout extensions.
-- The merchant chooses in the app if the floor is required.
+- The merchant chooses in the app whether the floor is required.
 - `floor-check` enforces it, not the notice: Shopify has deprecated the way for UI extensions to block checkout.
 - While a required floor is empty, the notice sets the cart metafield `$app:floor_missing`. `floor-check` refuses only carts with that mark, so buyers who never saw the notice, such as in an express checkout from the product page, can still order.
 - The mark stays on the cart. If a buyer leaves the checkout and then pays with an express button, the order is refused, and the message says where to enter the floor.
@@ -75,7 +75,7 @@ The four Functions share one Rust crate for the settings.
 - The request is a POST with a JSON body, sent without CORS. The receiver needs no special headers, but the pixel cannot see if it failed.
 - The repository has no receiver.
 
-## Limitations to state in the README
+## Limitations
 
 - The checkout notice needs Shopify Plus or a development store.
 - Buyers see the texts in English or Polish. Other languages show English.
@@ -90,11 +90,3 @@ The four Functions share one Rust crate for the settings.
 - Pixel: unit tests for the events.
 - One end-to-end check on the demo store: a bulky and a small product, from the cart to the Order status page.
 - CI runs everything except the demo store check.
-
-## Order of work
-
-1. Functions and the shared crate.
-2. Admin block and app home page.
-3. Checkout notice, Thank you and Order status pages.
-4. Pixel.
-5. CI, README and screenshots.
