@@ -1,6 +1,6 @@
 # Checkout Rules
 
-[![CI](https://github.com/alexandrkhristenko/shopify-checkout-rules/actions/workflows/ci.yml/badge.svg)](https://github.com/alexandrkhristenko/shopify-checkout-rules/actions/workflows/ci.yml)
+[![CI](https://github.com/oleksandr-khrystenko/shopify-checkout-rules/actions/workflows/ci.yml/badge.svg)](https://github.com/oleksandr-khrystenko/shopify-checkout-rules/actions/workflows/ci.yml)
 
 A Shopify app for stores that sell large items next to small ones. The merchant marks a product as bulky, and the checkout applies the right rules and tells the buyer why. The app has no server and no database. Everything runs on Shopify.
 
@@ -83,7 +83,7 @@ You need:
 - a Shopify development store
 
 ```sh
-git clone https://github.com/alexandrkhristenko/shopify-checkout-rules.git
+git clone https://github.com/oleksandr-khrystenko/shopify-checkout-rules.git
 cd shopify-checkout-rules
 npm install
 ```
